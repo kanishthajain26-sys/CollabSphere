@@ -27,7 +27,7 @@ import {
 import Notes from "./pages/Notes";
 import "./App.css";
 
-const API = "https://collabsphere-82ia.onrender.com/api";
+const API = "http://localhost:5000/api";
 
 const navigation = [
   { label: "Projects", icon: FolderKanban },
@@ -237,6 +237,28 @@ function Dashboard() {
       cancelled = true;
     };
   }, [token, request]);
+
+const removeMember = async (memberId) => {
+  const confirmRemove = window.confirm(
+    "Are you sure you want to remove this team member?"
+  );
+
+  if (!confirmRemove) return;
+
+  try {
+    await request(`/tasks/users/${memberId}`, {
+      method: "DELETE",
+    });
+
+    setTeamMembers((previous) =>
+      previous.filter((member) => member._id !== memberId)
+    );
+
+    setError("");
+  } catch (err) {
+    setError(err.message);
+  }
+};
 
   const logout = () => {
     localStorage.removeItem("token");
@@ -1009,27 +1031,39 @@ function Dashboard() {
             </div>
           </div>
 
-          {teamMembers.length === 0 ? (
-            <p className="empty-state">
-              No team members were returned by the current API.
-              Your backend may need a dedicated team-members endpoint.
-            </p>
-          ) : (
-            <div className="team-grid">
-              {teamMembers.map((member) => (
-                <article className="note-card" key={member._id}>
-                  <div className="avatar">
-                    {(member.name || member.email || "U")
-                      .charAt(0)
-                      .toUpperCase()}
-                  </div>
-                  <h3>{member.name || "Team member"}</h3>
-                  <p>{member.email || "No email provided"}</p>
-                </article>
-              ))}
-            </div>
-          )}
-        </section>
+          
+{teamMembers.length === 0 ? (
+  <p className="empty-state">
+    No team members were returned by the current API.
+    Your backend may need a dedicated team-members endpoint.
+  </p>
+) : (
+  <div className="team-grid">
+
+    {teamMembers.map((member) => (
+      <article className="note-card" key={member._id}>
+        <div className="avatar">
+          {(member.name || member.email || "U")
+            .charAt(0)
+            .toUpperCase()}
+        </div>
+
+        <h3>{member.name || "Team member"}</h3>
+        <p>{member.email || "No email provided"}</p>
+
+        <button
+          type="button"
+          className="remove-member-btn"
+          onClick={() => removeMember(member._id)}
+        >
+          Remove
+        </button>
+      </article>
+    ))}
+  </div>
+)}
+</section>
+
       </>
     );
   }

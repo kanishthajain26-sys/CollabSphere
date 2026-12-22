@@ -276,10 +276,10 @@ const deleteTask = async (req, res) => {
 };
 
 const getUsers = async (req, res) => {
-    console.log("GET USERS FUNCTION CALLED");
   try {
-    const users = await User.find().select("_id name email");
-    console.log("USERS FROM DATABASE:" , users);
+    const users = await User.find({
+      isTeamMember: { $ne: false }
+    }).select("_id name email");
 
     return res.status(200).json({
       success: true,
@@ -295,10 +295,50 @@ const getUsers = async (req, res) => {
   }
 };
 
+const removeTeamMember = async (req, res) => {
+  try {
+    const userId = req.user?.id || req.user?._id || req.user?.userId;
+    const memberId = req.params.id;
+
+    if (userId === memberId) {
+      return res.status(400).json({
+        success: false,
+        message: "You cannot remove your own account.",
+      });
+    }
+
+    const member = await User.findByIdAndUpdate(
+      memberId,
+      { isTeamMember: false },
+      { new: true }
+    );
+
+    if (!member) {
+      return res.status(404).json({
+        success: false,
+        message: "Team member not found.",
+      });
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: "Team member removed successfully.",
+    });
+  } catch (error) {
+    console.error("REMOVE TEAM MEMBER ERROR:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Failed to remove team member.",
+    });
+  }
+};
+
 module.exports = {
   createTask,
   getTasks,
   updateTask,
   deleteTask,
   getUsers,
+  removeTeamMember,
 };

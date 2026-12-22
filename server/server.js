@@ -1,4 +1,7 @@
 
+const dns = require("dns");
+dns.setServers(["8.8.8.8", "8.8.4.4"]);
+
 require("dotenv").config();
 
 const express = require("express");
@@ -10,11 +13,9 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 
-
 app.get("/", (req, res) => {
   res.send("CollabSphere backend is running!");
 });
-
 
 app.use("/api/auth", require("./routes/authRoutes"));
 app.use("/api/notes", require("./routes/NotesRoutes"));

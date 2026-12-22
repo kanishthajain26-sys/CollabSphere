@@ -24,20 +24,20 @@ export default function Signup() {
     setError("");
     setLoading(true);
 
-    try {
-      const data = await apiRequest("/auth/signup", {
-        method: "POST",
-        body: JSON.stringify(form)
-      });
+    
+try {
+  await apiRequest("/auth/signup", {
+    method: "POST",
+    body: JSON.stringify(form)
+  });
 
-      localStorage.setItem("token", data.token);
-      localStorage.setItem("user", JSON.stringify(data.user));
-      navigate("/", { replace: true });
-    } catch (err) {
-      setError(err.message);
-    } finally {
-      setLoading(false);
-    }
+  navigate("/login", { replace: true });
+} catch (err) {
+  setError(err.message);
+} finally {
+  setLoading(false);
+}
+
   }
 
   return (

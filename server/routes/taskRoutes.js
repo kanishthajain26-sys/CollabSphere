@@ -10,13 +10,16 @@ const {
   updateTask,
   deleteTask,
   getUsers,
+  removeTeamMember,
 } = require("../controllers/taskController");
+
 
 
 router.use(authMiddleware);
 
 router.get("/users", getUsers);
 
+router.delete("/users/:id", removeTeamMember);
 
 router.post("/", createTask);
 

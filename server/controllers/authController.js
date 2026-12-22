@@ -85,6 +85,11 @@ async function login(req, res) {
       email: email.toLowerCase().trim(),
     });
 
+    console.log("USER FOUND:", !!user);
+
+    console.log("LOGIN EMAIL:", email.toLowerCase().trim());
+
+
     if (!user) {
       return res.status(401).json({
         message: "Invalid email or password",
@@ -92,6 +97,7 @@ async function login(req, res) {
     }
 
     const isMatch = await bcrypt.compare(password, user.password);
+
 
     if (!isMatch) {
       return res.status(401).json({
