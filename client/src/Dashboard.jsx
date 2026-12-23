@@ -9,7 +9,9 @@ import DashboardPages from "./components/pages/DashboardPages";
 
 import "./App.css";
 
-const API = "https://collabsphere-82ia.onrender.com/api";
+const API = import.meta.env.DEV
+  ? "http://localhost:5002/api"
+  : "https://collabsphere-82ia.onrender.com/api";
 
 function Dashboard() {
   const navigate = useNavigate();
@@ -235,6 +237,81 @@ function Dashboard() {
       setError(err.message);
     }
   };
+
+// Add a member to the selected project
+const addProjectMember = async (email, role) => {
+  if (!selectedProjectId) {
+    throw new Error("Please select a project.");
+  }
+
+  try {
+    const data = await request(
+      `/projects/${selectedProjectId}/members`,
+      {
+        method: "POST",
+        body: JSON.stringify({ email, role }),
+      }
+    );
+
+    if (data.project) {
+      setProjects((previous) =>
+        previous.map((project) =>
+          project._id === selectedProjectId
+            ? data.project
+            : project
+        )
+      );
+    }
+
+    setError("");
+    return data;
+  } catch (err) {
+    setError(err.message);
+    throw err;
+  }
+};
+
+// Remove a member from the selected project
+const removeProjectMember = async (memberId) => {
+  if (!selectedProjectId) return false;
+
+  const confirmRemove = window.confirm(
+    "Are you sure you want to remove this project member?"
+  );
+
+  if (!confirmRemove) return false;
+
+  try {
+    await request(
+      `/projects/${selectedProjectId}/members/${memberId}`,
+      {
+        method: "DELETE",
+      }
+    );
+
+    setProjects((previous) =>
+      previous.map((project) =>
+        project._id === selectedProjectId
+          ? {
+              ...project,
+              members: (project.members || []).filter(
+                (member) =>
+                  String(
+                    member.user?._id || member.user
+                  ) !== String(memberId)
+              ),
+            }
+          : project
+      )
+    );
+
+    setError("");
+    return true;
+  } catch (err) {
+    setError(err.message);
+    throw err;
+  }
+};
 
   // Logout from settings
   const logout = () => {
@@ -558,7 +635,9 @@ function Dashboard() {
             editTask={editTask}
             deleteTask={deleteTask}
             teamMembers={teamMembers}
-            removeMember={removeMember}
+removeMember={removeMember}
+addProjectMember={addProjectMember}
+removeProjectMember={removeProjectMember}
             userName={userName}
             profileUser={profileUser}
             logout={logout}

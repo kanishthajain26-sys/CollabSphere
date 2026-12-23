@@ -2,6 +2,7 @@
 const File = require("../models/File");
 const Project = require("../models/Project");
 const path = require("path");
+const fs = require("fs/promises");
 
 async function uploadFile(req, res) {
   try {
@@ -58,14 +59,13 @@ async function uploadFile(req, res) {
     });
 
     const savedFile = await File.findById(newFile._id)
-  .populate("uploadedBy", "name email");
+      .populate("uploadedBy", "name email");
 
-res.status(201).json({
-  success: true,
-  message: "File uploaded successfully.",
-  file: savedFile,
-});
-
+    res.status(201).json({
+      success: true,
+      message: "File uploaded successfully.",
+      file: savedFile,
+    });
   } catch (error) {
     console.error("File upload error:", error);
 
@@ -74,7 +74,6 @@ res.status(201).json({
     });
   }
 }
-
 
 async function getProjectFiles(req, res) {
   try {
@@ -125,4 +124,75 @@ async function getProjectFiles(req, res) {
   }
 }
 
-module.exports = { uploadFile, getProjectFiles };
+async function deleteFile(req, res) {
+  try {
+    const { fileId } = req.params;
+    const userId = req.user.id;
+
+    const file = await File.findById(fileId);
+
+    if (!file) {
+      return res.status(404).json({
+        message: "File not found.",
+      });
+    }
+
+    const project = await Project.findById(file.project);
+
+    if (!project) {
+      return res.status(404).json({
+        message: "Project not found.",
+      });
+    }
+
+    const isOwner = project.owner.toString() === userId;
+
+    const isMember = project.members.some(
+      (item) => item.user.toString() === userId
+    );
+
+    const isUploader = file.uploadedBy.toString() === userId;
+
+    if ((!isOwner && !isMember) || (!isOwner && !isUploader)) {
+      return res.status(403).json({
+        message: "You do not have permission to delete this file.",
+      });
+    }
+
+    const uploadsDirectory = path.resolve(__dirname, "../uploads");
+    const actualFilePath = path.resolve(file.filePath);
+
+    if (!actualFilePath.startsWith(uploadsDirectory + path.sep)) {
+      return res.status(400).json({
+        message: "Invalid file path.",
+      });
+    }
+
+    try {
+      await fs.unlink(actualFilePath);
+    } catch (error) {
+      if (error.code !== "ENOENT") {
+        throw error;
+      }
+    }
+
+    await File.findByIdAndDelete(fileId);
+
+    return res.status(200).json({
+      success: true,
+      message: "File deleted successfully.",
+    });
+  } catch (error) {
+    console.error("File delete error:", error);
+
+    return res.status(500).json({
+      message: "Unable to delete file.",
+    });
+  }
+}
+
+module.exports = {
+  uploadFile,
+  getProjectFiles,
+  deleteFile,
+};

@@ -24,6 +24,8 @@ export default function DashboardPages({
   deleteTask,
   teamMembers,
   removeMember,
+  addProjectMember,
+  removeProjectMember,
   userName,
   profileUser,
   logout,
@@ -112,7 +114,11 @@ export default function DashboardPages({
     return (
       <TeamPage
         teamMembers={teamMembers}
-        removeMember={removeMember}
+        currentProject={currentProject}
+        selectedProjectId={selectedProjectId}
+        addProjectMember={addProjectMember}
+        removeProjectMember={removeProjectMember}
+        currentUser={profileUser}
       />
     );
   }
@@ -122,7 +128,14 @@ export default function DashboardPages({
   }
 
   if (activePage === "Messages") {
-    return <MessagesPage />;
+    return (
+      <MessagesPage
+        projects={projects}
+        selectedProjectId={selectedProjectId}
+        setSelectedProjectId={setSelectedProjectId}
+        currentUser={profileUser}
+      />
+    );
   }
 
   if (activePage === "Settings") {

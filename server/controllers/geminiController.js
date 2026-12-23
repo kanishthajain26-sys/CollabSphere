@@ -7,21 +7,75 @@ const ai = new GoogleGenAI({
 
 const MODEL = "gemini-3.8-flash";
 
+// Check whether the Gemini error is temporary
+function isTemporaryUnavailable(error) {
+  const status = Number(
+    error?.status ||
+    error?.response?.status ||
+    error?.code
+  );
+
+  const message = error?.message || "";
+
+  return (
+    status === 503 ||
+    /503|UNAVAILABLE|high demand|overloaded/i.test(message)
+  );
+}
+
+// Generate AI response with automatic retry
 async function generateAIResponse(prompt) {
   if (!process.env.GEMINI_API_KEY) {
     throw new Error("Gemini API key is not configured");
   }
 
+  const maxAttempts = 3;
+
   console.time("Gemini API Time");
 
-  const response = await ai.models.generateContent({
-    model: MODEL,
-    contents: prompt,
-  });
+  try {
+    for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+      try {
+        const response = await ai.models.generateContent({
+          model: MODEL,
+          contents: prompt,
+        });
 
-  console.timeEnd("Gemini API Time");
+        if (!response.text) {
+          throw new Error("Gemini returned an empty response.");
+        }
 
-  return response.text;
+        return response.text;
+
+      } catch (error) {
+        if (!isTemporaryUnavailable(error)) {
+          throw error;
+        }
+
+        if (attempt === maxAttempts) {
+          console.error(
+            "Gemini is still unavailable after 3 attempts."
+          );
+
+          throw new Error(
+            "Gemini AI is temporarily busy. Please try again shortly."
+          );
+        }
+
+        const delay = 1000 * Math.pow(2, attempt - 1);
+
+        console.log(
+          `Gemini temporarily unavailable. Attempt ${attempt} failed. Retrying in ${delay / 1000} seconds...`
+        );
+
+        await new Promise((resolve) =>
+          setTimeout(resolve, delay)
+        );
+      }
+    }
+  } finally {
+    console.timeEnd("Gemini API Time");
+  }
 }
 
 // Explain notes or suggest improvements
@@ -33,7 +87,7 @@ const explainContent = async (req, res) => {
       action = "explain",
     } = req.body;
 
-    if (!text || !text.trim()) {
+    if (!text || typeof text !== "string" || !text.trim()) {
       return res.status(400).json({
         success: false,
         message: "Content is required",
@@ -68,14 +122,18 @@ ${text.slice(0, 20000)}`;
 
     const result = await generateAIResponse(prompt);
 
-    res.status(200).json({
+    return res.status(200).json({
       success: true,
       result,
     });
+
   } catch (error) {
     console.error("Gemini Explain Error:", error.message);
 
-    res.status(500).json({
+    const unavailable =
+      /temporarily busy|UNAVAILABLE|high demand/i.test(error.message);
+
+    return res.status(unavailable ? 503 : 500).json({
       success: false,
       message: error.message,
     });
@@ -108,14 +166,19 @@ Code:
 ${code.slice(0, 20000)}`
     );
 
-    res.status(200).json({
+    return res.status(200).json({
       success: true,
       result,
     });
+
   } catch (error) {
     console.error("Gemini Docs Error:", error.message);
 
-    res.status(500).json({
+    return res.status(
+      /temporarily busy|UNAVAILABLE|high demand/i.test(error.message)
+        ? 503
+        : 500
+    ).json({
       success: false,
       message: error.message,
     });
@@ -160,14 +223,19 @@ Return Markdown content only.
 Do not invent technologies or features that are not provided.`
     );
 
-    res.status(200).json({
+    return res.status(200).json({
       success: true,
       result,
     });
+
   } catch (error) {
     console.error("Gemini README Error:", error.message);
 
-    res.status(500).json({
+    return res.status(
+      /temporarily busy|UNAVAILABLE|high demand/i.test(error.message)
+        ? 503
+        : 500
+    ).json({
       success: false,
       message: error.message,
     });

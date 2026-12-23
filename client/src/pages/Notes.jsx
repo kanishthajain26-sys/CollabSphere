@@ -1,10 +1,13 @@
-import ReactMarkdown from "react-markdown";
 
 import { useEffect, useState } from "react";
 import { apiRequest } from "../api";
 import "./Notes.css";
 
-export default function Notes({ projectId, projects = [], onProjectChange }) {
+export default function Notes({
+  projectId,
+  projects = [],
+  onProjectChange,
+}) {
   const [notes, setNotes] = useState([]);
   const [title, setTitle] = useState("");
   const [content, setContent] = useState("");
@@ -12,56 +15,75 @@ export default function Notes({ projectId, projects = [], onProjectChange }) {
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
 
-  const [aiResult, setAiResult] = useState("");
-const [aiLoading, setAiLoading] = useState("");
-const [aiError, setAiError] = useState("");
-
-  async function loadNotes() {
-    if (!projectId) {
-      setNotes([]);
-      setLoading(false);
-      return;
-    }
-
-    setLoading(true);
-    setError("");
-
-    try {
-      const data = await apiRequest(
-        `/notes?projectId=${encodeURIComponent(projectId)}`
-      );
-      setNotes(data.notes || []);
-    } catch (err) {
-      setError(err.message);
-    } finally {
-      setLoading(false);
-    }
-  }
-
+  // Load project notes
   useEffect(() => {
+    let cancelled = false;
+
+    async function loadNotes() {
+      if (!projectId) {
+        setNotes([]);
+        setLoading(false);
+        return;
+      }
+
+      setLoading(true);
+      setError("");
+
+      try {
+        const data = await apiRequest(
+          `/notes?projectId=${encodeURIComponent(projectId)}`
+        );
+
+        if (!cancelled) {
+          setNotes(data.notes || []);
+        }
+      } catch (err) {
+        if (!cancelled) {
+          setError(err.message);
+        }
+      } finally {
+        if (!cancelled) {
+          setLoading(false);
+        }
+      }
+    }
+
     setNotes([]);
-    setEditingId(null);
     setTitle("");
     setContent("");
+    setEditingId(null);
+    setSuccess("");
+
     loadNotes();
+
+    return () => {
+      cancelled = true;
+    };
   }, [projectId]);
 
+  // Reset note form
   function resetForm() {
     setTitle("");
     setContent("");
     setEditingId(null);
+    setError("");
+    setSuccess("");
   }
 
+  // Edit existing note
   function startEditing(note) {
     setEditingId(note._id);
-    setTitle(note.title);
+    setTitle(note.title || "");
     setContent(note.content || "");
+    setError("");
+    setSuccess("");
   }
 
+  // Create or update note
   async function handleSubmit(event) {
     event.preventDefault();
-    setError("");
 
     if (!projectId) {
       setError("Please select a project first.");
@@ -74,6 +96,8 @@ const [aiError, setAiError] = useState("");
     }
 
     setSaving(true);
+    setError("");
+    setSuccess("");
 
     try {
       const editing = Boolean(editingId);
@@ -96,11 +120,17 @@ const [aiError, setAiError] = useState("");
             note._id === editingId ? data.note : note
           )
         );
+
+        setSuccess("Note updated successfully.");
       } else {
         setNotes((previous) => [data.note, ...previous]);
+
+        setSuccess("Note created successfully.");
       }
 
-      resetForm();
+      setTitle("");
+      setContent("");
+      setEditingId(null);
     } catch (err) {
       setError(err.message);
     } finally {
@@ -108,204 +138,180 @@ const [aiError, setAiError] = useState("");
     }
   }
 
+  // Delete note
   async function deleteNote(id) {
-    if (!window.confirm("Are you sure you want to delete this note?")) {
-      return;
-    }
+    const confirmed = window.confirm(
+      "Are you sure you want to delete this note?"
+    );
+
+    if (!confirmed) return;
 
     setError("");
+    setSuccess("");
 
     try {
-      await apiRequest(`/notes/${id}`, { method: "DELETE" });
+      await apiRequest(`/notes/${id}`, {
+        method: "DELETE",
+      });
+
       setNotes((previous) =>
         previous.filter((note) => note._id !== id)
       );
 
-      if (editingId === id) resetForm();
+      if (editingId === id) {
+        resetForm();
+      }
+
+      setSuccess("Note deleted successfully.");
     } catch (err) {
       setError(err.message);
     }
   }
 
-  async function handleAIAction(note, action) {
-  setAiResult("");
-  setAiError("");
-  setAiLoading(`${note._id}-${action}`);
-
-  try {
-    const data = await apiRequest("/gemini/explain", {
-      method: "POST",
-      body: JSON.stringify({
-        text: note.content,
-        action,
-        language: "simple English",
-      }),
-    });
-
-    setAiResult(data.result);
-  } catch (err) {
-    setAiError(err.message);
-  } finally {
-    setAiLoading("");
-  }
-}
-
-
   return (
     <section className="notes-page">
       <div className="notes-heading">
-
-        <div className="notes-project-selector">
-  <label htmlFor="notes-project">Select Project</label>
-  <select
-    id="notes-project"
-    value={projectId || ""}
-    onChange={(e) => onProjectChange(e.target.value)}
-  >
-    <option value="">Choose a project</option>
-    {projects.map((project) => (
-      <option key={project._id} value={project._id}>
-        {project.name}
-      </option>
-    ))}
-  </select>
-</div>
         <div>
           <h1>Project Notes</h1>
-          <p>Keep your project ideas and important information together.</p>
+          <p>
+            Save and manage your important project information.
+          </p>
         </div>
-        <span className="notes-count">{notes.length} notes</span>
+
+        <span className="notes-count">
+          {notes.length} notes
+        </span>
       </div>
 
-      {error && <div className="notes-error">{error}</div>}
+      <div className="notes-project-selector">
+        <label htmlFor="notes-project">Select Project</label>
+
+        <select
+          id="notes-project"
+          value={projectId || ""}
+          onChange={(event) =>
+            onProjectChange(event.target.value)
+          }
+        >
+          <option value="">Choose a project</option>
+
+          {projects.map((project) => (
+            <option key={project._id} value={project._id}>
+              {project.name}
+            </option>
+          ))}
+        </select>
+      </div>
+
+      {error && (
+        <div className="notes-error">
+          {error}
+        </div>
+      )}
+
+      {success && (
+        <div className="notes-success">
+          {success}
+        </div>
+      )}
 
       {!projectId ? (
         <div className="notes-empty">
           <h3>Select a project</h3>
-          <p>Please select a project to view and manage its notes.</p>
+          <p>
+            Please select a project to manage its notes.
+          </p>
         </div>
       ) : (
         <>
           <form className="note-form" onSubmit={handleSubmit}>
-            <h2>{editingId ? "Edit note" : "Create a note"}</h2>
+            <h2>
+              {editingId ? "Edit Note" : "Create a Note"}
+            </h2>
 
             <label htmlFor="note-title">Title</label>
+
             <input
               id="note-title"
               value={title}
-              onChange={(e) => setTitle(e.target.value)}
+              onChange={(event) => setTitle(event.target.value)}
               placeholder="Enter note title"
               required
             />
 
             <label htmlFor="note-content">Content</label>
-            
-            <div className="markdown-editor">
-  <div className="markdown-editor-input">
-    <h3>Markdown Editor</h3>
-    <textarea
-      id="note-content"
-      value={content}
-      onChange={(e) => setContent(e.target.value)}
-      placeholder="Write your notes using Markdown..."
-      rows={8}
-    />
-  </div>
 
-  <div className="markdown-preview">
-    <h3>Live Preview</h3>
-    <ReactMarkdown>
-      {content || "Your Markdown preview will appear here."}
-    </ReactMarkdown>
-  </div>
-</div>
+            <textarea
+              id="note-content"
+              value={content}
+              onChange={(event) =>
+                setContent(event.target.value)
+              }
+              placeholder="Write your notes here..."
+              rows={7}
+            />
 
             <div className="note-form-actions">
               <button type="submit" disabled={saving}>
                 {saving
                   ? "Saving..."
                   : editingId
-                    ? "Update note"
-                    : "Save note"}
+                    ? "Update Note"
+                    : "Save Note"}
               </button>
 
               {editingId && (
-                <button type="button" onClick={resetForm}>
+                <button
+                  type="button"
+                  onClick={resetForm}
+                >
                   Cancel
                 </button>
               )}
             </div>
           </form>
 
-
-{aiError && (
-  <div className="notes-error">{aiError}</div>
-)}
-
-{aiResult && (
-  <div className="ai-result">
-    <h3>Gemini AI Response</h3>
-    <ReactMarkdown>{aiResult}</ReactMarkdown>
-
-    <button
-      type="button"
-      onClick={() => setAiResult("")}
-    >
-      Close
-    </button>
-  </div>
-)}
-
           <div className="notes-list">
+            <h2>Your Notes</h2>
+
             {loading ? (
               <p>Loading notes...</p>
             ) : notes.length === 0 ? (
               <div className="notes-empty">
                 <h3>No notes yet</h3>
-                <p>Create your first note using the form above.</p>
+                <p>Create your first project note.</p>
               </div>
             ) : (
               notes.map((note) => (
-                <article className="note-card" key={note._id}>
+                <article
+                  className="note-card"
+                  key={note._id}
+                >
                   <div>
                     <h3>{note.title}</h3>
-                    <p>{note.content || "No additional content."}</p>
+
+                    <p style={{ whiteSpace: "pre-wrap" }}>
+                      {note.content || "No additional content."}
+                    </p>
+
                     <small>
                       Updated{" "}
                       {note.updatedAt
-                        ? new Date(note.updatedAt).toLocaleDateString()
+                        ? new Date(
+                            note.updatedAt
+                          ).toLocaleDateString()
                         : "just now"}
                     </small>
                   </div>
 
                   <div className="note-card-actions">
-
-                    <button
-  type="button"
-  onClick={() => handleAIAction(note, "explain")}
-  disabled={aiLoading !== ""}
->
-  {aiLoading === `${note._id}-explain`
-    ? "Explaining..."
-    : "Explain with AI"}
-</button>
-
-<button
-  type="button"
-  onClick={() => handleAIAction(note, "improve")}
-  disabled={aiLoading !== ""}
->
-  {aiLoading === `${note._id}-improve`
-    ? "Improving..."
-    : "Suggest Improvements"}
-</button>
-
                     <button
                       type="button"
                       onClick={() => startEditing(note)}
                     >
                       Edit
                     </button>
+
                     <button
                       type="button"
                       className="note-delete-button"

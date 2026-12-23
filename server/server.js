@@ -21,6 +21,7 @@ app.use("/api/auth", require("./routes/authRoutes"));
 app.use("/api/notes", require("./routes/NotesRoutes"));
 app.use("/api/projects", require("./routes/projectRoutes"));
 app.use("/api/tasks", require("./routes/taskRoutes"));
+app.use("/api/messages", require("./routes/messageRoutes"));
 app.use("/api/gemini", require("./routes/geminiRoutes"));
 app.use("/api/files", require("./routes/fileRoutes"));
 

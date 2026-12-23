@@ -1,6 +1,6 @@
 
 const API_URL = import.meta.env.DEV
-  ? "http://localhost:5000/api"
+  ? "http://localhost:5002/api"
   : "https://collabsphere-82ia.onrender.com/api";
 
 async function apiRequest(path, options = {}) {
