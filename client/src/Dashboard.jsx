@@ -25,6 +25,8 @@ import {
 } from "lucide-react";
 
 import Notes from "./pages/Notes";
+import Files from "./pages/Files";
+
 import "./App.css";
 
 const API = "https://collabsphere-82ia.onrender.com/api";
@@ -36,6 +38,8 @@ const navigation = [
   { label: "Calendar", icon: CalendarDays },
   { label: "Messages", icon: MessageSquare },
   { label: "Notes", icon: NotebookPen },
+  { label: "Files", icon: FolderKanban },
+
 ];
 
 function Dashboard() {
@@ -1184,8 +1188,23 @@ const removeMember = async (memberId) => {
 
   function renderActivePage() {
     if (activePage === "Notes") {
-      return <Notes />;
+     return (
+  <Notes
+    projectId={selectedProjectId}
+    projects={projects}
+    onProjectChange={setSelectedProjectId}
+  />
+);
     }
+
+    if (activePage === "Files") {
+  return (
+    <Files
+      projectId={selectedProjectId}
+      projects={projects}
+    />
+  );
+}
 
     if (activePage === "My Tasks") return renderTasksPage();
     if (activePage === "Team") return renderTeamPage();

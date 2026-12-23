@@ -1,11 +1,17 @@
 
-const API_URL = "https://collabsphere-82ia.onrender.com/api";
+const API_URL = import.meta.env.DEV
+  ? "http://localhost:5000/api"
+  : "https://collabsphere-82ia.onrender.com/api";
 
 async function apiRequest(path, options = {}) {
   const token = localStorage.getItem("token");
 
+  const isFormData = options.body instanceof FormData;
+
   const headers = {
-    ...(options.body ? { "Content-Type": "application/json" } : {}),
+    ...(!isFormData && options.body
+      ? { "Content-Type": "application/json" }
+      : {}),
     ...(token ? { Authorization: `Bearer ${token}` } : {}),
     ...options.headers,
   };
