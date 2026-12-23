@@ -3,17 +3,17 @@ const Task = require("../models/Task");
 const Project = require("../models/Project");
 const User = require("../models/User");
 
-
 const createTask = async (req, res) => {
   try {
     const {
-  title,
-  description = "",
-  status,
-  priority,
-  project,
-  assignedTo,
-} = req.body;
+      title,
+      description = "",
+      status,
+      priority,
+      project,
+      assignedTo,
+      dueDate,
+    } = req.body;
 
     const userId = req.user?.id || req.user?._id || req.user?.userId;
 
@@ -40,21 +40,36 @@ const createTask = async (req, res) => {
     if (!validStatuses.includes(finalStatus)) {
       return res.status(400).json({
         success: false,
-        message: "Invalid status. Use To Do, In Progress, or Done.",
+        message: "Invalid status.",
       });
     }
 
     if (!validPriorities.includes(finalPriority)) {
       return res.status(400).json({
         success: false,
-        message: "Invalid priority. Use Low, Medium, or High.",
+        message: "Invalid priority.",
       });
     }
 
+    let finalDueDate = null;
+
+    if (dueDate) {
+      const parsedDate = new Date(dueDate);
+
+      if (Number.isNaN(parsedDate.getTime())) {
+        return res.status(400).json({
+          success: false,
+          message: "Invalid due date.",
+        });
+      }
+
+      finalDueDate = parsedDate;
+    }
+
     const existingProject = await Project.findOne({
-  _id: project,
-  owner: userId,
-});
+      _id: project,
+      owner: userId,
+    });
 
     if (!existingProject) {
       return res.status(404).json({
@@ -62,26 +77,28 @@ const createTask = async (req, res) => {
         message: "Project not found.",
       });
     }
+
     if (assignedTo) {
-  const existingUser = await User.findById(assignedTo);
+      const existingUser = await User.findById(assignedTo);
 
-  if (!existingUser) {
-    return res.status(404).json({
-      success: false,
-      message: "Assigned user not found.",
+      if (!existingUser) {
+        return res.status(404).json({
+          success: false,
+          message: "Assigned user not found.",
+        });
+      }
+    }
+
+    const task = await Task.create({
+      title: title.trim(),
+      description,
+      status: finalStatus,
+      priority: finalPriority,
+      project,
+      createdBy: userId,
+      assignedTo: assignedTo || null,
+      dueDate: finalDueDate,
     });
-  }
-}
-
-const task = await Task.create({
-  title: title.trim(),
-  description,
-  status: finalStatus,
-  priority: finalPriority,
-  project,
-  createdBy: userId,
-  assignedTo: assignedTo || null,
-});
 
     return res.status(201).json({
       success: true,
@@ -138,7 +155,6 @@ const getTasks = async (req, res) => {
   }
 };
 
-
 const updateTask = async (req, res) => {
   try {
     const userId = req.user?.id || req.user?._id || req.user?.userId;
@@ -163,12 +179,13 @@ const updateTask = async (req, res) => {
     }
 
     const {
-  title,
-  description,
-  status,
-  priority,
-  assignedTo,
-} = req.body;
+      title,
+      description,
+      status,
+      priority,
+      assignedTo,
+      dueDate,
+    } = req.body;
 
     if (title !== undefined) {
       if (!title.trim()) {
@@ -177,6 +194,7 @@ const updateTask = async (req, res) => {
           message: "Task title cannot be empty.",
         });
       }
+
       task.title = title.trim();
     }
 
@@ -191,6 +209,7 @@ const updateTask = async (req, res) => {
           message: "Invalid task status.",
         });
       }
+
       task.status = status;
     }
 
@@ -201,24 +220,43 @@ const updateTask = async (req, res) => {
           message: "Invalid task priority.",
         });
       }
+
       task.priority = priority;
     }
-    if (assignedTo !== undefined) {
-  if (assignedTo === null || assignedTo === "") {
-    task.assignedTo = null;
-  } else {
-    const existingUser = await User.findById(assignedTo);
 
-    if (!existingUser) {
-      return res.status(404).json({
-        success: false,
-        message: "Assigned user not found.",
-      });
+    if (assignedTo !== undefined) {
+      if (assignedTo === null || assignedTo === "") {
+        task.assignedTo = null;
+      } else {
+        const existingUser = await User.findById(assignedTo);
+
+        if (!existingUser) {
+          return res.status(404).json({
+            success: false,
+            message: "Assigned user not found.",
+          });
+        }
+
+        task.assignedTo = assignedTo;
+      }
     }
 
-    task.assignedTo = assignedTo;
-  }
-}
+    if (dueDate !== undefined) {
+      if (dueDate === null || dueDate === "") {
+        task.dueDate = null;
+      } else {
+        const parsedDate = new Date(dueDate);
+
+        if (Number.isNaN(parsedDate.getTime())) {
+          return res.status(400).json({
+            success: false,
+            message: "Invalid due date.",
+          });
+        }
+
+        task.dueDate = parsedDate;
+      }
+    }
 
     await task.save();
 
@@ -236,7 +274,6 @@ const updateTask = async (req, res) => {
     });
   }
 };
-
 
 const deleteTask = async (req, res) => {
   try {
@@ -278,7 +315,7 @@ const deleteTask = async (req, res) => {
 const getUsers = async (req, res) => {
   try {
     const users = await User.find({
-      isTeamMember: { $ne: false }
+      isTeamMember: { $ne: false },
     }).select("_id name email");
 
     return res.status(200).json({
