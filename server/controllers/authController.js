@@ -139,7 +139,7 @@ async function login(req, res) {
 
 async function getProfile(req, res) {
   try {
-    // Get the logged-in user's ID from the verified JWT
+
     const user = await User.findById(req.user.userId).select("-password");
 
     if (!user) {

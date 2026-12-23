@@ -56,7 +56,7 @@ function Dashboard() {
   const userName = profileUser?.name || "User";
   const userInitial = userName.charAt(0).toUpperCase();
 
-  // API request
+
   const request = useCallback(
     async (path, options = {}) => {
       const currentToken = localStorage.getItem("token");
@@ -96,14 +96,14 @@ function Dashboard() {
     [navigate]
   );
 
-  // Logout
+
   const handleLogout = () => {
     localStorage.removeItem("token");
     localStorage.removeItem("user");
     navigate("/login", { replace: true });
   };
 
-  // Load profile and projects
+
   useEffect(() => {
     if (!token) {
       navigate("/login", { replace: true });
@@ -192,7 +192,7 @@ function Dashboard() {
     };
   }, [selectedProjectId, token, request]);
 
-  // Load team members
+
   useEffect(() => {
     let cancelled = false;
 
@@ -215,7 +215,7 @@ function Dashboard() {
     };
   }, [token, request]);
 
-  // Remove team member
+
   const removeMember = async (memberId) => {
     const confirmRemove = window.confirm(
       "Are you sure you want to remove this team member?"
@@ -238,7 +238,7 @@ function Dashboard() {
     }
   };
 
-// Add a member to the selected project
+
 const addProjectMember = async (email, role) => {
   if (!selectedProjectId) {
     throw new Error("Please select a project.");
@@ -271,7 +271,7 @@ const addProjectMember = async (email, role) => {
   }
 };
 
-// Remove a member from the selected project
+
 const removeProjectMember = async (memberId) => {
   if (!selectedProjectId) return false;
 
@@ -313,14 +313,14 @@ const removeProjectMember = async (memberId) => {
   }
 };
 
-  // Logout from settings
+
   const logout = () => {
     localStorage.removeItem("token");
     localStorage.removeItem("user");
     navigate("/login", { replace: true });
   };
 
-  // Project and task calculations
+
   const filteredProjects = projects.filter((project) =>
     (project.name || "")
       .toLowerCase()
@@ -338,7 +338,7 @@ const removeProjectMember = async (memberId) => {
       (project) => project._id === selectedProjectId
     ) || null;
 
-  // Project form
+
   const resetProjectForm = () => {
     setShowProjectForm(false);
     setEditingProjectId(null);
@@ -423,7 +423,7 @@ const removeProjectMember = async (memberId) => {
     }
   };
 
-  // Task form
+
   const resetTaskForm = () => {
     setShowTaskForm(false);
     setEditingTaskId(null);
@@ -435,7 +435,7 @@ const removeProjectMember = async (memberId) => {
     setAssignedTo("");
   };
 
-  // Save task
+
   const saveTask = async (event) => {
     event.preventDefault();
 
@@ -491,7 +491,7 @@ const removeProjectMember = async (memberId) => {
     }
   };
 
-  // Edit task
+
   const editTask = (task) => {
     setEditingTaskId(task._id);
     setTaskTitle(task.title || "");
@@ -515,7 +515,7 @@ const removeProjectMember = async (memberId) => {
     setShowTaskForm(true);
   };
 
-  // Toggle task status
+
   const toggleTask = async (task) => {
     const nextStatus =
       task.status === "Done" ? "To Do" : "Done";
@@ -540,7 +540,6 @@ const removeProjectMember = async (memberId) => {
     }
   };
 
-  // Delete task
   const deleteTask = async (task) => {
     if (!window.confirm(`Delete task "${task.title}"?`)) return;
 
@@ -559,7 +558,7 @@ const removeProjectMember = async (memberId) => {
     }
   };
 
-  // Open forms
+
   function openNewProject() {
     setEditingProjectId(null);
     setProjectName("");
@@ -635,9 +634,9 @@ const removeProjectMember = async (memberId) => {
             editTask={editTask}
             deleteTask={deleteTask}
             teamMembers={teamMembers}
-removeMember={removeMember}
-addProjectMember={addProjectMember}
-removeProjectMember={removeProjectMember}
+            removeMember={removeMember}
+            addProjectMember={addProjectMember}
+            removeProjectMember={removeProjectMember}
             userName={userName}
             profileUser={profileUser}
             logout={logout}

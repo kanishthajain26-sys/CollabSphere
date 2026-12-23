@@ -8,7 +8,7 @@ const authMiddleware = require("../middleware/authMiddleware");
 
 router.use(authMiddleware);
 
-// Check whether user can access the project
+
 async function getProjectAccess(projectId, userId) {
   const project = await Project.findById(projectId);
 
@@ -27,7 +27,7 @@ async function getProjectAccess(projectId, userId) {
   return { project, role: member.role };
 }
 
-// Get notes for a project
+
 router.get("/", async (req, res) => {
   try {
     const { projectId } = req.query;
@@ -64,7 +64,7 @@ router.get("/", async (req, res) => {
   }
 });
 
-// Create a project note
+
 router.post("/", async (req, res) => {
   try {
     const { title, content, projectId } = req.body;
@@ -111,7 +111,7 @@ router.post("/", async (req, res) => {
   }
 });
 
-// Update a project note
+
 router.put("/:id", async (req, res) => {
   try {
     const note = await Note.findById(req.params.id);
@@ -172,7 +172,7 @@ router.put("/:id", async (req, res) => {
   }
 });
 
-// Delete a project note
+
 router.delete("/:id", async (req, res) => {
   try {
     const note = await Note.findById(req.params.id);

@@ -13,13 +13,13 @@ const {
 
 router.use(authMiddleware);
 
-// Get project files
+
 router.get("/", getProjectFiles);
 
-// Upload a file
+
 router.post("/upload", upload.single("file"), uploadFile);
 
-// Delete a file
+
 router.delete("/:fileId", deleteFile);
 
 module.exports = router;

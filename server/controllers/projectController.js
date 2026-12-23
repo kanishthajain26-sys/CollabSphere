@@ -2,7 +2,7 @@
 const Project = require("../models/Project");
 const User = require("../models/User");
 
-// Create a new project
+
 const createProject = async (req, res) => {
   try {
     const { name, category, color, progress, due } = req.body;
@@ -36,7 +36,7 @@ const createProject = async (req, res) => {
   }
 };
 
-// Get projects owned by or shared with the logged-in user
+
 const getProjects = async (req, res) => {
   try {
     const userId = req.user.id;
@@ -63,7 +63,7 @@ const getProjects = async (req, res) => {
   }
 };
 
-// Add a registered user to a project
+
 const addProjectMember = async (req, res) => {
   try {
     const { email, role = "editor" } = req.body;
@@ -149,7 +149,7 @@ const addProjectMember = async (req, res) => {
   }
 };
 
-// Remove a member from a project
+
 const removeProjectMember = async (req, res) => {
   try {
     const { id, memberId } = req.params;
@@ -198,7 +198,7 @@ const removeProjectMember = async (req, res) => {
   }
 };
 
-// Update a project
+
 const updateProject = async (req, res) => {
   try {
     const project = await Project.findOneAndUpdate(
@@ -229,7 +229,7 @@ const updateProject = async (req, res) => {
   }
 };
 
-// Delete a project
+
 const deleteProject = async (req, res) => {
   try {
     const project = await Project.findOneAndDelete({

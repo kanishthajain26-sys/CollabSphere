@@ -1,5 +1,5 @@
 
-/* Files page */
+
 .files-page {
   display: flex;
   flex-direction: column;
@@ -7,14 +7,14 @@
   padding: 24px 0 40px;
 }
 
-/* Page heading */
+
 .files-page h2 {
   margin: 0;
   font-size: 28px;
   color: var(--text-primary, #1e293b);
 }
 
-/* Project selector */
+
 .files-page > select {
   width: 100%;
   max-width: 420px;
@@ -32,7 +32,7 @@
   box-shadow: 0 0 0 3px rgba(119, 87, 237, 0.12);
 }
 
-/* Upload section */
+
 .file-upload-section {
   display: flex;
   align-items: center;
@@ -89,7 +89,7 @@
   cursor: not-allowed;
 }
 
-/* Files list */
+
 .files-list {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
@@ -97,7 +97,7 @@
   margin-top: 4px;
 }
 
-/* Individual file card */
+
 .file-item {
   display: flex;
   flex-direction: column;
@@ -133,7 +133,7 @@
   overflow-wrap: anywhere;
 }
 
-/* Delete button */
+
 .file-item button {
   margin-top: 8px;
   padding: 10px 18px;
@@ -155,7 +155,7 @@
   cursor: not-allowed;
 }
 
-/* Empty and status messages */
+
 .files-page > p,
 .files-list > p {
   padding: 22px;
@@ -170,7 +170,7 @@
   margin-top: 4px;
 }
 
-/* Mobile responsive */
+
 @media (max-width: 768px) {
   .files-page {
     gap: 20px;

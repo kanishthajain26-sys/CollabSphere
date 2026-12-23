@@ -3,7 +3,7 @@ const mongoose = require("mongoose");
 const Message = require("../models/Message");
 const Project = require("../models/Project");
 
-// Check whether the logged-in user belongs to the project
+
 async function getAccessibleProject(projectId, userId) {
   if (!mongoose.Types.ObjectId.isValid(projectId)) {
     return null;
@@ -18,7 +18,7 @@ async function getAccessibleProject(projectId, userId) {
   });
 }
 
-// Get project messages
+
 const getMessages = async (req, res) => {
   try {
     const userId = req.user.id;
@@ -54,7 +54,7 @@ const getMessages = async (req, res) => {
   }
 };
 
-// Send a new project message
+
 const sendMessage = async (req, res) => {
   try {
     const userId = req.user.id;

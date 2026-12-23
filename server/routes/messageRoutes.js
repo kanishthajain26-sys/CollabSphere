@@ -11,10 +11,10 @@ const {
 
 router.use(authMiddleware);
 
-// Get messages of a project
+
 router.get("/:projectId", getMessages);
 
-// Send message to a project
+
 router.post("/:projectId", sendMessage);
 
 module.exports = router;

@@ -17,7 +17,7 @@ export default function Notes({
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
 
-  // Load project notes
+
   useEffect(() => {
     let cancelled = false;
 
@@ -63,7 +63,7 @@ export default function Notes({
     };
   }, [projectId]);
 
-  // Reset note form
+
   function resetForm() {
     setTitle("");
     setContent("");
@@ -72,7 +72,7 @@ export default function Notes({
     setSuccess("");
   }
 
-  // Edit existing note
+
   function startEditing(note) {
     setEditingId(note._id);
     setTitle(note.title || "");
@@ -81,7 +81,7 @@ export default function Notes({
     setSuccess("");
   }
 
-  // Create or update note
+
   async function handleSubmit(event) {
     event.preventDefault();
 
@@ -138,7 +138,7 @@ export default function Notes({
     }
   }
 
-  // Delete note
+
   async function deleteNote(id) {
     const confirmed = window.confirm(
       "Are you sure you want to delete this note?"

@@ -7,7 +7,7 @@ const ai = new GoogleGenAI({
 
 const MODEL = "gemini-3.8-flash";
 
-// Check whether the Gemini error is temporary
+
 function isTemporaryUnavailable(error) {
   const status = Number(
     error?.status ||
@@ -23,7 +23,6 @@ function isTemporaryUnavailable(error) {
   );
 }
 
-// Generate AI response with automatic retry
 async function generateAIResponse(prompt) {
   if (!process.env.GEMINI_API_KEY) {
     throw new Error("Gemini API key is not configured");
@@ -78,7 +77,7 @@ async function generateAIResponse(prompt) {
   }
 }
 
-// Explain notes or suggest improvements
+
 const explainContent = async (req, res) => {
   try {
     const {
@@ -140,7 +139,7 @@ ${text.slice(0, 20000)}`;
   }
 };
 
-// Generate code documentation
+
 const generateDocs = async (req, res) => {
   try {
     const { code, language = "JavaScript" } = req.body;
@@ -185,7 +184,7 @@ ${code.slice(0, 20000)}`
   }
 };
 
-// Generate project README
+
 const generateReadme = async (req, res) => {
   try {
     const {

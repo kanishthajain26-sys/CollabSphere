@@ -218,7 +218,7 @@
 }
 
 
-/* Notes page layout */
+
 .notes-page {
   display: flex;
   flex-direction: column;
@@ -226,7 +226,7 @@
   padding: 24px 0 40px;
 }
 
-/* Page heading */
+
 .notes-heading {
   display: flex;
   align-items: center;
@@ -256,7 +256,7 @@
   white-space: nowrap;
 }
 
-/* Project selector */
+
 .notes-project-selector {
   display: flex;
   align-items: center;
@@ -284,7 +284,7 @@
   cursor: pointer;
 }
 
-/* Success and error messages */
+
 .notes-error,
 .notes-success {
   padding: 14px 18px;
@@ -305,7 +305,7 @@
   border: 1px solid #bbf7d0;
 }
 
-/* Create and edit note form */
+
 .note-form {
   display: flex;
   flex-direction: column;
@@ -356,7 +356,7 @@
   line-height: 1.7;
 }
 
-/* Form buttons */
+
 .note-form-actions {
   display: flex;
   flex-wrap: wrap;
@@ -393,7 +393,7 @@
   cursor: not-allowed;
 }
 
-/* Notes list */
+
 .notes-list {
   display: flex;
   flex-direction: column;
@@ -407,7 +407,7 @@
   color: #1e293b;
 }
 
-/* Individual note cards */
+
 .note-card {
   display: flex;
   justify-content: space-between;
@@ -439,7 +439,7 @@
   color: #94a3b8;
 }
 
-/* Edit and delete buttons */
+
 .note-card-actions {
   display: flex;
   flex-wrap: wrap;
@@ -470,7 +470,7 @@
   background: #ffe0e0;
 }
 
-/* Empty state */
+
 .notes-empty {
   padding: 32px 24px;
   text-align: center;
@@ -489,7 +489,7 @@
   color: #64748b;
 }
 
-/* Responsive layout */
+
 @media (max-width: 768px) {
   .notes-page {
     gap: 20px;

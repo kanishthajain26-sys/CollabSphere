@@ -17,14 +17,14 @@ export default function MessagesPage({
 
   const bottomRef = useRef(null);
 
-  // Select the first available project when none is selected
+
   useEffect(() => {
     if (!selectedProjectId && projects.length > 0) {
       setSelectedProjectId?.(projects[0]._id);
     }
   }, [selectedProjectId, projects, setSelectedProjectId]);
 
-  // Fetch messages and refresh them periodically
+
   useEffect(() => {
     if (!selectedProjectId) {
       setMessages([]);
@@ -70,14 +70,14 @@ export default function MessagesPage({
     };
   }, [selectedProjectId]);
 
-  // Keep the latest message visible
+
   useEffect(() => {
     bottomRef.current?.scrollIntoView({
       behavior: "smooth",
     });
   }, [messages]);
 
-  // Send a message
+
   const handleSendMessage = async (event) => {
     event.preventDefault();
 
